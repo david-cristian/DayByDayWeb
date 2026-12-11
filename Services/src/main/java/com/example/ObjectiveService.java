@@ -15,4 +15,8 @@ public class ObjectiveService extends SchedulableService<Objective, IObjectiveRe
         User owner = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User ID: " + userId + " not found."));
         return repo.findByOwner(owner);
     }
+
+    public List<Objective> getAll() {
+        return repo.findAll();
+    }
 }

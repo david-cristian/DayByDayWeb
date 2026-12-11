@@ -21,22 +21,23 @@ public class GroupInvitationService {
         this.userRepository = userRepository;
     }
 
-    public GroupInvitation sendInvite(Long groupId, Long inviterId, Long inviteeId) {
+    @Transactional
+    public GroupInvitation sendInvite(Long groupId, Long inviterId, String inviteeUsername) {
         Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new ResourceNotFoundException("Group not found"));
-        User inviter = userRepository.findById(inviterId)
-                .orElseThrow(() -> new ResourceNotFoundException("Inviter not found"));
-        User invitee = userRepository.findById(inviteeId)
-                .orElseThrow(() -> new ResourceNotFoundException("Invitee not found"));
+                .orElseThrow(() -> new ServiceException("Grupul nu a fost găsit."));
 
-        if (!group.getAdmin().getId().equals(inviterId)) {
-            throw new ServiceException("Only the group admin can send invitations.");
+        User inviter = userRepository.findById(inviterId)
+                .orElseThrow(() -> new ServiceException("Utilizatorul care trimite invitația nu există."));
+
+        User invitee = userRepository.findByUsername(inviteeUsername.trim())
+                .orElseThrow(() -> new ServiceException("Utilizatorul @" + inviteeUsername + " nu există."));
+
+        if (invitee.getId().equals(inviterId)) {
+            throw new ServiceException("Nu îți poți trimite singur o invitație.");
         }
+
         if (group.getUsers().contains(invitee)) {
-            throw new ServiceException("User is already a member of this group.");
-        }
-        if (invitationRepository.existsByGroupIdAndInviteeIdAndStatus(groupId, inviteeId, InvitationStatus.PENDING)) {
-            throw new ServiceException("A pending invitation already exists for this user.");
+            throw new ServiceException("Utilizatorul face deja parte din acest grup.");
         }
 
         GroupInvitation invitation = new GroupInvitation();
@@ -45,10 +46,10 @@ public class GroupInvitationService {
         invitation.setInvitee(invitee);
         invitation.setStatus(InvitationStatus.PENDING);
 
-        return invitationRepository.save(invitation);
+        return invitation;
     }
 
-    public void acceptInvite(Long inviteId, Long currentUserId) {
+    public GroupInvitation acceptInvite(Long inviteId, Long currentUserId) {
         GroupInvitation invitation = invitationRepository.findById(inviteId)
                 .orElseThrow(() -> new ResourceNotFoundException("Invitation not found"));
 
@@ -61,6 +62,7 @@ public class GroupInvitationService {
 
         invitation.setStatus(InvitationStatus.ACCEPTED);
         invitation.getGroup().addUser(invitation.getInvitee());
+        return invitationRepository.save(invitation);
     }
 
     public void declineInvite(Long inviteId, Long currentUserId) {

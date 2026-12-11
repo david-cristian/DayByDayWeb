@@ -2,6 +2,7 @@ package com.example.DTOs;
 
 import com.example.GroupInvitation;
 import com.example.InvitationStatus;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
@@ -11,8 +12,8 @@ public class GroupInvitationDtos {
             @NotNull(message = "Inviter ID is required")
             Long inviterId,
 
-            @NotNull(message = "Invitee ID is required")
-            Long inviteeId
+            @NotBlank(message = "Username is mandatory")
+            String inviteeUsername
     ) {
     }
 

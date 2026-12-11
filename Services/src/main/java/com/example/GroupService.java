@@ -108,4 +108,12 @@ public class GroupService {
         }
         groupRepository.deleteById(groupId);
     }
+
+    @Transactional(readOnly = true)
+    public List<Group> getGroupsByUser(Long userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new ServiceException("Utilizatorul cu ID-ul " + userId + " nu a fost găsit.");
+        }
+        return groupRepository.findByUsers_Id(userId); // sau groupRepository.findByMembersId(userId)
+    }
 }

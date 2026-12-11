@@ -14,17 +14,6 @@ public class UserDtos {
             @NotBlank @Email String email
             ) {}
 
-    public record UpdateUserRequest(
-            String firstName,
-            String lastName,
-            @Email String email
-    ) {}
-
-    public record ChangePasswordRequest(
-            @NotBlank String oldPassword,
-            @NotBlank @Size(min = 6) String newPassword
-    ) {}
-
     public record LoginRequest(
             @NotBlank String username,
             @NotBlank String password
@@ -45,4 +34,30 @@ public class UserDtos {
                     user.getEmail());
         }
     }
+
+    public record AuthResponse(
+            String token,
+            UserResponse user
+    ) {}
+
+    public record UpdateProfileRequest(
+            @NotBlank(message = "Prenumele este obligatoriu")
+            String firstName,
+
+            @NotBlank(message = "Numele este obligatoriu")
+            String lastName,
+
+            @NotBlank(message = "Email-ul este obligatoriu")
+            @Email(message = "Format email invalid")
+            String email
+    ) {}
+
+    public record ChangePasswordRequest(
+            @NotBlank(message = "Parola curentă este obligatorie")
+            String currentPassword,
+
+            @NotBlank(message = "Parola nouă este obligatorie")
+            @Size(min = 6, message = "Parola nouă trebuie să aibă minim 6 caractere")
+            String newPassword
+    ) {}
 }

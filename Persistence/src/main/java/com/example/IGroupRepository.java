@@ -11,4 +11,5 @@ public interface IGroupRepository extends JpaRepository<Group, Long> {
 
     List<Group> findByAdminId(Long id);
     List<Group> findByUsersContaining(User user);
+    List<Group> findByUsers_Id(Long userId);
 }

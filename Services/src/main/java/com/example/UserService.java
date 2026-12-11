@@ -97,4 +97,16 @@ public class UserService {
 
         userRepository.deleteById(id);
     }
+
+    @Transactional
+    public void changePassword(Long userId, String currentPassword, String newPassword) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ServiceException("Utilizatorul nu a fost găsit."));
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new ServiceException("Parola curentă este incorectă.");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+    }
 }
